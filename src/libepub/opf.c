@@ -655,6 +655,8 @@ void _opf_parse_toc(struct opf *opf, char *tocStr, int size) {
 
   _epub_print_debug(opf->epub, DEBUG_INFO, "building toc");
   
+  if (opf->toc)
+    _opf_free_toc(opf->toc);
   opf->toc = _opf_init_toc();
   
   _epub_print_debug(opf->epub, DEBUG_INFO, "parsing toc");
