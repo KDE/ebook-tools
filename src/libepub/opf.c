@@ -643,7 +643,7 @@ void _opf_parse_pagelist(struct opf *opf, xmlTextReaderPtr reader) {
   if (item)
     _list_free_toc_item(item);
 
-  opf->toc->navList = tc;
+  opf->toc->pageList = tc;
   _epub_print_debug(opf->epub, DEBUG_INFO, "finished parsing page list");
     
 }
