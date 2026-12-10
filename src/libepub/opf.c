@@ -669,14 +669,33 @@ void _opf_parse_toc(struct opf *opf, char *tocStr, int size) {
     while (ret == 1) {
       
       const xmlChar *name = xmlTextReaderConstName(reader);
-      if (xmlStrcasecmp(name, (xmlChar *)"navList") == 0)
-        _opf_parse_navlist(opf, reader);
-      else 
-      if (xmlStrcasecmp(name, (xmlChar *)"navMap") == 0)
-        _opf_parse_navmap(opf, reader);
-      else 
-      if (xmlStrcasecmp(name, (xmlChar *)"pageList") == 0)
-        _opf_parse_pagelist(opf, reader);
+      if (xmlTextReaderNodeType(reader) == XML_READER_TYPE_ELEMENT) {
+        if (xmlStrcasecmp(name, (xmlChar *)"navList") == 0) {
+          if (opf->toc->navList) {
+            _epub_print_debug(opf->epub, DEBUG_WARNING,
+                              "multiple navList elements are valid but unsupported; ignoring");
+            ret = xmlTextReaderNext(reader);
+            continue;
+          }
+          _opf_parse_navlist(opf, reader);
+        } else if (xmlStrcasecmp(name, (xmlChar *)"navMap") == 0) {
+          if (opf->toc->navMap) {
+            _epub_print_debug(opf->epub, DEBUG_WARNING,
+                              "invalid NCX: multiple navMap elements; ignoring");
+            ret = xmlTextReaderNext(reader);
+            continue;
+          }
+          _opf_parse_navmap(opf, reader);
+        } else if (xmlStrcasecmp(name, (xmlChar *)"pageList") == 0) {
+          if (opf->toc->pageList) {
+            _epub_print_debug(opf->epub, DEBUG_WARNING,
+                              "invalid NCX: multiple pageList elements; ignoring");
+            ret = xmlTextReaderNext(reader);
+            continue;
+          }
+          _opf_parse_pagelist(opf, reader);
+        }
+      }
 
       ret = xmlTextReaderRead(reader);
     }
