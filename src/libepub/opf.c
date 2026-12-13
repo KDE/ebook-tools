@@ -751,6 +751,8 @@ void _opf_parse_spine(struct opf *opf, xmlTextReaderPtr reader) {
 	}
   } else {
     _epub_print_debug(opf->epub, DEBUG_WARNING, "toc not found (-)"); 
+    if (opf->toc)
+      _opf_free_toc(opf->toc);
     opf->toc = NULL;
   }
 
